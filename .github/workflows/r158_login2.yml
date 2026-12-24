@@ -31,7 +31,7 @@ jobs:
   leg:
     needs: setup
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 8
     strategy:
       max-parallel: 20
       fail-fast: false
@@ -75,7 +75,7 @@ jobs:
                   print('FORM0', f, 't', round(time.time()-t00), 'ck', ','.join(c['name'] for c in ctx.cookies('https://auth.hostinger.com')), flush=True)
                   for j, pb in enumerate(ps):
                       pw=base64.b64decode(pb).decode(); res=None
-                      for attempt in range(3):
+                      for attempt in range(2):
                           if not is_form(page):
                               try: page.goto(LOGIN, wait_until='domcontentloaded', timeout=45000)
                               except Exception: pass
@@ -92,7 +92,7 @@ jobs:
                           print('ATT', attempt, 't', round(time.time()-t00), 'st', st, 'cfm', cfm, 'loc', loc[:150], flush=True)
                           if st in (301,302,303): res=(st, loc); break
                           ts=time.time(); back=False
-                          while time.time()-ts<200:
+                          while time.time()-ts<(200 if attempt==0 else 30):
                               time.sleep(2)
                               try:
                                   if is_form(page): back=True; break
@@ -107,4 +107,4 @@ jobs:
               traceback.print_exc()
           print('DONE', li, flush=True)
           PY
-          timeout 900 xvfb-run -a python3 /tmp/pwl2.py || echo LEG $LEG_I TMO
+          timeout 480 xvfb-run -a python3 /tmp/pwl2.py || echo LEG $LEG_I TMO
